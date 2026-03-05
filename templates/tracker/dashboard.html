@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – SpendWise{% endblock %}
+{% block page_title %}
+  <span style="color:var(--text2);font-weight:400;font-size:15px;">{{ month_name }} {{ current_year }}</span>
+  &nbsp;Dashboard
+{% endblock %}
+
+{% block topbar_actions %}
+<form method="get" style="display:flex;gap:8px;align-items:center;">
+  <select name="month" class="filter-select" onchange="this.form.submit()">
+    {% for num, name in months_list %}
+      <option value="{{ num }}" {% if num == current_month %}selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+  <select name="year" class="filter-select" onchange="this.form.submit()">
+    {% for y in years_list %}
+      <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+    {% endfor %}
+  </select>
+</form>
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="stat-grid">
+  <div class="stat-card balance">
+    <div class="stat-label">Net Balance</div>
+    <div class="stat-amount">
+      {% if balance >= 0 %}+{% endif %}${{ balance|floatformat:2 }}
+    </div>
+    <div class="stat-sub">{{ month_name }} {{ current_year }}</div>
+    <span class="stat-icon">⚡</span>
+  </div>
+  <div class="stat-card income">
+    <div class="stat-label">Total Income</div>
+    <div class="stat-amount">+${{ total_income|floatformat:2 }}</div>
+    <div class="stat-sub">Money in this month</div>
+    <span class="stat-icon">📈</span>
+  </div>
+  <div class="stat-card expense">
+    <div class="stat-label">Total Expenses</div>
+    <div class="stat-amount">-${{ total_expense|floatformat:2 }}</div>
+    <div class="stat-sub">Money out this month</div>
+    <span class="stat-icon">💸</span>
+  </div>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="chart-grid">
+  <div class="card">
+    <div class="card-title">📊 6-Month Income vs Expenses</div>
+    <div class="chart-container">
+      <canvas id="barChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🍩 Spending by Category</div>
+    <div class="chart-container" id="donutContainer">
+      {% if not expense_by_category %}
+        <div class="empty-state" style="padding:60px 20px;">
+          <div class="empty-icon">📭</div>
+          <div>No expenses this month</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS ROW 2 -->
+<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:24px;">
+  <div class="card">
+    <div class="card-title">📅 Daily Spending – {{ month_name }}</div>
+    <div class="chart-container" id="d3Container" style="height:200px;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Budget Overview</div>
+    {% if budgets %}
+      <div style="max-height:220px;overflow-y:auto;">
+        {% for budget in budgets %}
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <div style="font-size:13px;font-weight:500;">{{ budget.category.icon }} {{ budget.category.name }}</div>
+            <div style="font-size:12px;color:var(--text2);">
+              ${{ budget.spent_amount|floatformat:0 }} / ${{ budget.amount|floatformat:0 }}
+            </div>
+          </div>
+          <div class="budget-bar-track">
+            <div class="budget-bar-fill" style="
+              width:{{ budget.percentage_used|floatformat:0 }}%;
+              background:{% if budget.percentage_used > 90 %}var(--grad1){% elif budget.percentage_used > 70 %}linear-gradient(90deg,#F59E0B,#EF4444){% else %}var(--grad4){% endif %};
+            "></div>
+          </div>
+          <div style="font-size:11px;color:var(--text2);">
+            {% if budget.remaining > 0 %}${{ budget.remaining|floatformat:0 }} left{% else %}<span style="color:#FF6B6B;">Over budget</span>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state" style="padding:32px 20px;">
+        <div class="empty-icon">🎯</div>
+        <div style="font-size:13px;">No budgets set for this month</div>
+        <a href="{% url 'budgets' %}" class="btn btn-secondary btn-sm" style="margin-top:12px;display:inline-flex;">Set Budgets</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- RECENT TRANSACTIONS -->
+<div class="card">
+  <div class="section-header">
+    <div class="section-title">Recent Transactions</div>
+    <a href="{% url 'transactions' %}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  {% if recent_transactions %}
+  <table class="tx-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Type</th>
+        <th style="text-align:right;">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in recent_transactions %}
+      <tr>
+        <td><div style="font-weight:500;">{{ tx.title }}</div><div style="font-size:11px;color:var(--text2);">{{ tx.notes|truncatechars:40 }}</div></td>
+        <td>
+          {% if tx.category %}
+            <span class="cat-chip" style="border-color:{{ tx.category.color }}40;">
+              {{ tx.category.icon }} {{ tx.category.name }}
+            </span>
+          {% else %}<span class="text-muted text-sm">—</span>{% endif %}
+        </td>
+        <td class="text-muted text-sm">{{ tx.date|date:"M d, Y" }}</td>
+        <td><span class="tx-badge {{ tx.transaction_type }}">{{ tx.get_transaction_type_display }}</span></td>
+        <td style="text-align:right;">
+          <span class="{% if tx.transaction_type == 'income' %}amount-positive{% else %}amount-negative{% endif %}">
+            {% if tx.transaction_type == 'income' %}+{% else %}-{% endif %}${{ tx.amount|floatformat:2 }}
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <div>No transactions yet.</div>
+    <a href="{% url 'add_transaction' %}" class="btn btn-primary" style="margin-top:12px;display:inline-flex;">Add your first one</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const monthlyData = {{ monthly_data|safe }};
+const expenseByCategory = {{ expense_by_category|safe }};
+
+// ---- Chart.js Bar Chart ----
+Chart.defaults.color = '#9090B0';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+const barCtx = document.getElementById('barChart').getContext('2d');
+new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: monthlyData.map(d => d.month),
+    datasets: [
+      {
+        label: 'Income',
+        data: monthlyData.map(d => d.income),
+        backgroundColor: 'rgba(16,185,129,0.7)',
+        borderRadius: 6, borderSkipped: false,
+      },
+      {
+        label: 'Expenses',
+        data: monthlyData.map(d => d.expense),
+        backgroundColor: 'rgba(255,107,107,0.7)',
+        borderRadius: 6, borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { boxWidth: 12, padding: 16 } },
+      tooltip: {
+        backgroundColor: 'rgba(22,33,62,0.95)',
+        borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+        callbacks: { label: ctx => ` $${ctx.raw.toFixed(2)}` }
+      }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => '$'+v } }
+    }
+  }
+});
+
+// ---- D3 Donut Chart ----
+if (expenseByCategory.length > 0) {
+  const container = document.getElementById('donutContainer');
+  const w = container.offsetWidth || 280, h = 260, r = Math.min(w, h) / 2 - 20;
+  const svg = d3.select('#donutContainer').append('svg')
+    .attr('width', w).attr('height', h);
+  const g = svg.append('g').attr('transform', `translate(${w/2},${h/2})`);
+  const pie = d3.pie().value(d => d.total).sort(null);
+  const arc = d3.arc().innerRadius(r*0.6).outerRadius(r);
+  const arcHover = d3.arc().innerRadius(r*0.58).outerRadius(r*1.05);
+  const arcs = g.selectAll('.arc').data(pie(expenseByCategory)).enter().append('g');
+  arcs.append('path')
+    .attr('d', arc)
+    .attr('fill', d => d.data.category__color || '#A855F7')
+    .attr('stroke', '#0D0D14').attr('stroke-width', 2)
+    .style('cursor','pointer')
+    .on('mouseover', function(e, d) {
+      d3.select(this).transition().duration(150).attr('d', arcHover);
+      label.text((d.data.category__icon||'') + ' ' + (d.data.category__name||'Unknown'));
+      amount.text('$' + parseFloat(d.data.total).toFixed(2));
+    })
+    .on('mouseout', function() {
+      d3.select(this).transition().duration(150).attr('d', arc);
+      label.text('Hover a slice');
+      amount.text('');
+    });
+  const label = g.append('text').attr('text-anchor','middle').attr('dy','-0.2em')
+    .style('font-family','DM Sans').style('font-size','12px').style('fill','#9090B0').text('Hover a slice');
+  const amount = g.append('text').attr('text-anchor','middle').attr('dy','1.2em')
+    .style('font-family','Syne').style('font-size','16px').style('font-weight','700').style('fill','#F0F0FF').text('');
+}
+
+// ---- D3 Daily Spending Line Chart ----
+fetch(`/api/daily-spending/?month={{ current_month }}&year={{ current_year }}`)
+  .then(r => r.json()).then(json => {
+    const data = json.data.filter(d => d.amount > 0 || true);
+    const container = document.getElementById('d3Container');
+    const margin = {top:10,right:20,bottom:25,left:50};
+    const W = container.offsetWidth - margin.left - margin.right;
+    const H = 180;
+    const svg = d3.select('#d3Container').append('svg')
+      .attr('width', W + margin.left + margin.right)
+      .attr('height', H + margin.top + margin.bottom);
+    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+    const x = d3.scaleLinear().domain([1, data.length]).range([0, W]);
+    const y = d3.scaleLinear().domain([0, d3.max(data, d => d.amount) * 1.2 || 100]).range([H, 0]);
+
+    // Gradient fill
+    const defs = svg.append('defs');
+    const grad = defs.append('linearGradient').attr('id','lineGrad').attr('x1','0').attr('y1','0').attr('x2','0').attr('y2','1');
+    grad.append('stop').attr('offset','0%').attr('stop-color','#A855F7').attr('stop-opacity',0.4);
+    grad.append('stop').attr('offset','100%').attr('stop-color','#A855F7').attr('stop-opacity',0.02);
+
+    const area = d3.area().x(d=>x(d.day)).y0(H).y1(d=>y(d.amount)).curve(d3.curveCatmullRom);
+    const line = d3.line().x(d=>x(d.day)).y(d=>y(d.amount)).curve(d3.curveCatmullRom);
+
+    g.append('path').datum(data).attr('fill','url(#lineGrad)').attr('d', area);
+    g.append('path').datum(data).attr('fill','none').attr('stroke','#A855F7').attr('stroke-width',2).attr('d', line);
+
+    g.append('g').attr('transform',`translate(0,${H})`).call(
+      d3.axisBottom(x).ticks(6).tickFormat(d=>`${d}`)
+    ).selectAll('text').style('fill','#9090B0').style('font-size','11px');
+    g.selectAll('.domain, .tick line').attr('stroke','rgba(255,255,255,0.1)');
+
+    g.append('g').call(
+      d3.axisLeft(y).ticks(4).tickFormat(d=>'$'+d)
+    ).selectAll('text').style('fill','#9090B0').style('font-size','11px');
+    g.selectAll('.domain').attr('stroke','rgba(255,255,255,0.1)');
+  });
+</script>
+{% endblock %}

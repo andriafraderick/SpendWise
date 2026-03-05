@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Categories – SpendWise{% endblock %}
+{% block page_title %}Categories{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+
+  <!-- EXPENSE CATEGORIES -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title" style="font-size:16px;">💸 Expense Categories</div>
+      <span class="tx-badge expense">{{ expense_cats.count }}</span>
+    </div>
+    {% if expense_cats %}
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+      {% for cat in expense_cats %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border-radius:10px;border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:{{ cat.color }}20;border:1px solid {{ cat.color }}40;display:flex;align-items:center;justify-content:center;font-size:16px;">{{ cat.icon }}</div>
+          <div style="font-weight:500;font-size:14px;">{{ cat.name }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:10px;height:10px;border-radius:50%;background:{{ cat.color }};"></div>
+          <form method="post" action="{% url 'delete_category' cat.pk %}" onsubmit="return confirm('Delete category?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" style="padding:4px 10px;font-size:12px;">×</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:24px;">No expense categories yet.</div>
+    {% endif %}
+  </div>
+
+  <!-- INCOME CATEGORIES -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title" style="font-size:16px;">💰 Income Categories</div>
+      <span class="tx-badge income">{{ income_cats.count }}</span>
+    </div>
+    {% if income_cats %}
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+      {% for cat in income_cats %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border-radius:10px;border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:{{ cat.color }}20;border:1px solid {{ cat.color }}40;display:flex;align-items:center;justify-content:center;font-size:16px;">{{ cat.icon }}</div>
+          <div style="font-weight:500;font-size:14px;">{{ cat.name }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:10px;height:10px;border-radius:50%;background:{{ cat.color }};"></div>
+          <form method="post" action="{% url 'delete_category' cat.pk %}" onsubmit="return confirm('Delete category?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" style="padding:4px 10px;font-size:12px;">×</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:24px;">No income categories yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ADD CATEGORY FORM -->
+<div class="card" style="max-width:560px;">
+  <div class="section-title" style="margin-bottom:20px;">+ Create New Category</div>
+  <form method="post" action="{% url 'add_category' %}">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" name="name" class="form-control" placeholder="Category name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select name="category_type" class="form-control">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Icon</label>
+        <select name="icon" class="form-control">
+          {% for emoji, label in icon_choices %}
+            <option value="{{ emoji }}">{{ emoji }} {{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <select name="color" class="form-control">
+          {% for hex, label in color_choices %}
+            <option value="{{ hex }}" style="background:{{ hex }}20;">● {{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Category</button>
+  </form>
+</div>
+{% endblock %}

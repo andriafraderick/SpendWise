@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Transactions – SpendWise{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+
+{% block content %}
+<!-- FILTERS -->
+<div class="card" style="margin-bottom:20px;">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+    <div>
+      <div class="form-label" style="font-size:11px;margin-bottom:4px;">Search</div>
+      <input type="text" name="search" class="filter-input" placeholder="Search transactions…" value="{{ filters.search }}">
+    </div>
+    <div>
+      <div class="form-label" style="font-size:11px;margin-bottom:4px;">Type</div>
+      <select name="type" class="filter-select">
+        <option value="">All Types</option>
+        <option value="income" {% if filters.type == 'income' %}selected{% endif %}>Income</option>
+        <option value="expense" {% if filters.type == 'expense' %}selected{% endif %}>Expense</option>
+      </select>
+    </div>
+    <div>
+      <div class="form-label" style="font-size:11px;margin-bottom:4px;">Category</div>
+      <select name="category" class="filter-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if filters.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <div class="form-label" style="font-size:11px;margin-bottom:4px;">From</div>
+      <input type="date" name="date_from" class="filter-input" value="{{ filters.date_from }}">
+    </div>
+    <div>
+      <div class="form-label" style="font-size:11px;margin-bottom:4px;">To</div>
+      <input type="date" name="date_to" class="filter-input" value="{{ filters.date_to }}">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="{% url 'transactions' %}" class="btn btn-secondary btn-sm">Clear</a>
+  </form>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+  <div class="section-header">
+    <div class="section-title">
+      {% if transactions.count %}{{ transactions.count }} Transaction{% if transactions.count != 1 %}s{% endif %}{% else %}No Transactions{% endif %}
+    </div>
+    <a href="{% url 'add_transaction' %}" class="btn btn-primary btn-sm">+ Add New</a>
+  </div>
+  {% if transactions %}
+  <table class="tx-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Type</th>
+        <th style="text-align:right;">Amount</th>
+        <th style="text-align:center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in transactions %}
+      <tr>
+        <td>
+          <div style="font-weight:500;">{{ tx.title }}</div>
+          {% if tx.notes %}<div style="font-size:11px;color:var(--text2);">{{ tx.notes|truncatechars:50 }}</div>{% endif %}
+        </td>
+        <td>
+          {% if tx.category %}
+            <span class="cat-chip" style="border:1px solid {{ tx.category.color }}40;background:{{ tx.category.color }}15;">
+              {{ tx.category.icon }} {{ tx.category.name }}
+            </span>
+          {% else %}<span class="text-muted text-sm">—</span>{% endif %}
+        </td>
+        <td class="text-muted text-sm">{{ tx.date|date:"M d, Y" }}</td>
+        <td><span class="tx-badge {{ tx.transaction_type }}">{{ tx.get_transaction_type_display }}</span></td>
+        <td style="text-align:right;">
+          <span class="{% if tx.transaction_type == 'income' %}amount-positive{% else %}amount-negative{% endif %}" style="font-family:'Syne',sans-serif;font-size:15px;">
+            {% if tx.transaction_type == 'income' %}+{% else %}-{% endif %}${{ tx.amount|floatformat:2 }}
+          </span>
+        </td>
+        <td style="text-align:center;">
+          <div style="display:flex;gap:6px;justify-content:center;">
+            <a href="{% url 'edit_transaction' tx.pk %}" class="btn btn-secondary btn-sm" style="padding:5px 12px;">Edit</a>
+            <form method="post" action="{% url 'delete_transaction' tx.pk %}" style="display:inline;" onsubmit="return confirm('Delete this transaction?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm" style="padding:5px 12px;">Del</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <div>No transactions found.</div>
+    <a href="{% url 'add_transaction' %}" class="btn btn-primary" style="margin-top:12px;display:inline-flex;">Add Transaction</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --cream: #FFFBF0;
+      --warm-white: #FEF9EE;
+      --text-dark: #1C1A14;
+      --text-mid: #6B6350;
+      --text-light: #9C8F78;
+      --border: #E8DFC8;
+    }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); }
+    .page { display: grid; grid-template-columns: 400px 1fr; min-height: 100vh; }
+
+    /* LEFT */
+    .left-panel { background: var(--amber); position:relative; overflow:hidden; display:flex; flex-direction:column; padding:48px 40px; }
+    .left-panel::before { content:''; position:absolute; bottom:-80px; left:-80px; width:340px; height:340px; border-radius:50%; background:rgba(255,255,255,0.12); }
+    .left-panel::after { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,0.10); }
+    .brand { display:flex; align-items:center; gap:10px; position:relative; z-index:2; }
+    .brand-logo { width:44px; height:44px; background:white; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+    .brand-name { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:white; letter-spacing:-0.5px; }
+    .left-illustration { flex:1; display:flex; align-items:center; justify-content:center; position:relative; z-index:2; }
+    .illustration-wrap { width:100%; max-width:280px; }
+    .left-tagline { position:relative; z-index:2; }
+    .left-tagline h2 { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:white; line-height:1.2; margin-bottom:10px; }
+    .left-tagline p { font-size:14px; color:rgba(255,255,255,0.8); line-height:1.6; }
+    .stats-row { display:flex; gap:12px; margin-top:20px; position:relative; z-index:2; }
+    .stat-bubble { background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); border-radius:14px; padding:12px 16px; flex:1; }
+    .stat-num { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:white; }
+    .stat-lbl { font-size:11px; color:rgba(255,255,255,0.75); margin-top:2px; }
+
+    /* RIGHT */
+    .right-panel { background: var(--warm-white); display:flex; align-items:center; justify-content:center; padding:48px 64px; }
+    .form-wrap { width:100%; max-width:400px; }
+    .form-eyebrow { font-size:12px; font-weight:600; color:var(--amber-dark); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px; }
+    .form-headline { font-family:'Syne',sans-serif; font-size:40px; font-weight:900; color:var(--text-dark); line-height:1.05; margin-bottom:6px; letter-spacing:-1.5px; }
+    .form-headline span { color:var(--amber-dark); }
+    .form-sub { font-size:15px; color:var(--text-mid); margin-bottom:36px; line-height:1.5; }
+    .alert { padding:12px 16px; border-radius:10px; margin-bottom:20px; font-size:13px; background:#FEE2E2; border:1px solid #FECACA; color:#B91C1C; }
+    .field { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .field label { font-size:13px; font-weight:600; color:var(--text-mid); }
+    .field input { padding:14px 16px; background:white; border:1.5px solid var(--border); border-radius:12px; font-family:'DM Sans',sans-serif; font-size:15px; color:var(--text-dark); transition:all 0.2s; outline:none; }
+    .field input::placeholder { color:#BDB09A; }
+    .field input:focus { border-color:var(--amber); box-shadow:0 0 0 3px rgba(245,158,11,0.15); }
+    .btn-submit { width:100%; margin-top:8px; padding:16px; background:var(--amber); border:none; border-radius:14px; font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:white; cursor:pointer; letter-spacing:0.5px; transition:all 0.2s; box-shadow:0 4px 16px rgba(245,158,11,0.35); }
+    .btn-submit:hover { background:var(--amber-dark); transform:translateY(-1px); box-shadow:0 8px 24px rgba(245,158,11,0.4); }
+    .divider { display:flex; align-items:center; gap:14px; margin:24px 0 20px; color:var(--text-light); font-size:12px; }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+    .auth-switch { text-align:center; font-size:14px; color:var(--text-mid); }
+    .auth-switch a { color:var(--amber-dark); font-weight:700; text-decoration:none; }
+    .auth-switch a:hover { text-decoration:underline; }
+
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .left-panel { display:none; }
+      .right-panel { padding:48px 32px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-logo">💸</div>
+      <div class="brand-name">SpendWise</div>
+    </div>
+    <div class="left-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 280 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Dashboard mockup card -->
+          <rect x="20" y="30" width="240" height="155" rx="18" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <!-- Header bar -->
+          <rect x="20" y="30" width="240" height="38" rx="18" fill="rgba(255,255,255,0.15)"/>
+          <rect x="20" y="54" width="240" height="14" fill="rgba(255,255,255,0.15)"/>
+          <circle cx="44" cy="49" r="8" fill="rgba(255,255,255,0.5)"/>
+          <rect x="60" y="44" width="70" height="8" rx="4" fill="rgba(255,255,255,0.5)"/>
+          <!-- Balance number -->
+          <rect x="36" y="82" width="100" height="16" rx="4" fill="rgba(255,255,255,0.35)"/>
+          <rect x="36" y="104" width="60" height="10" rx="4" fill="rgba(255,255,255,0.2)"/>
+          <!-- Mini bar chart -->
+          <rect x="150" y="130" width="16" height="30" rx="4" fill="rgba(255,255,255,0.4)"/>
+          <rect x="172" y="112" width="16" height="48" rx="4" fill="rgba(255,255,255,0.6)"/>
+          <rect x="194" y="98" width="16" height="62" rx="4" fill="white"/>
+          <rect x="216" y="116" width="16" height="44" rx="4" fill="rgba(255,255,255,0.5)"/>
+          <!-- Donut chart -->
+          <circle cx="80" cy="148" r="28" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="10"/>
+          <circle cx="80" cy="148" r="28" fill="none" stroke="white" stroke-width="10" stroke-dasharray="70 106" stroke-dashoffset="0" stroke-linecap="round"/>
+          <circle cx="80" cy="148" r="28" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="10" stroke-dasharray="40 136" stroke-dashoffset="-70" stroke-linecap="round"/>
+
+          <!-- Person sitting at desk -->
+          <circle cx="140" cy="220" r="18" fill="white" opacity="0.85"/>
+          <circle cx="133" cy="216" r="2.5" fill="#F59E0B"/>
+          <circle cx="147" cy="216" r="2.5" fill="#F59E0B"/>
+          <path d="M133 224 Q140 229 147 224" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Body -->
+          <rect x="122" y="238" width="36" height="36" rx="12" fill="white" opacity="0.78"/>
+          <!-- Desk -->
+          <rect x="80" y="274" width="120" height="8" rx="4" fill="rgba(255,255,255,0.6)"/>
+          <rect x="88" y="282" width="8" height="18" rx="3" fill="rgba(255,255,255,0.4)"/>
+          <rect x="184" y="282" width="8" height="18" rx="3" fill="rgba(255,255,255,0.4)"/>
+          <!-- Laptop on desk -->
+          <rect x="108" y="254" width="64" height="20" rx="4" fill="rgba(255,255,255,0.4)"/>
+          <rect x="112" y="257" width="56" height="14" rx="2" fill="rgba(255,255,255,0.6)"/>
+          <!-- Screen lines -->
+          <rect x="116" y="260" width="20" height="3" rx="1.5" fill="rgba(245,158,11,0.8)"/>
+          <rect x="116" y="265" width="32" height="2" rx="1" fill="rgba(255,255,255,0.5)"/>
+          <!-- Floating elements -->
+          <circle cx="36" cy="220" r="18" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <text x="27" y="226" font-size="16" fill="white">📈</text>
+          <circle cx="244" cy="220" r="18" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <text x="235" y="226" font-size="16" fill="white">💰</text>
+        </svg>
+      </div>
+    </div>
+    <div class="left-tagline">
+      <h2>Welcome back to your finances.</h2>
+      <p>Your money story continues here. Sign in to see your latest spending overview.</p>
+      <div class="stats-row">
+        <div class="stat-bubble">
+          <div class="stat-num">12+</div>
+          <div class="stat-lbl">Categories</div>
+        </div>
+        <div class="stat-bubble">
+          <div class="stat-num">4</div>
+          <div class="stat-lbl">Chart types</div>
+        </div>
+        <div class="stat-bubble">
+          <div class="stat-num">∞</div>
+          <div class="stat-lbl">Transactions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="form-wrap">
+      <div class="form-eyebrow">Welcome back</div>
+      <h1 class="form-headline">Sign In<br>to <span>SpendWise.</span></h1>
+      <p class="form-sub">Your financial dashboard is waiting.</p>
+      {% for message in messages %}
+        <div class="alert">{{ message }}</div>
+      {% endfor %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="field">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="your username" required autofocus>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-submit">Sign In →</button>
+      </form>
+      <div class="divider">don't have an account?</div>
+      <div class="auth-switch"><a href="{% url 'register' %}">Create one for free →</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

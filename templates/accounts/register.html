@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --cream: #FFFBF0;
+      --warm-white: #FEF9EE;
+      --text-dark: #1C1A14;
+      --text-mid: #6B6350;
+      --text-light: #9C8F78;
+      --border: #E8DFC8;
+    }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); }
+    .page { display: grid; grid-template-columns: 400px 1fr; min-height: 100vh; }
+
+    /* LEFT */
+    .left-panel {
+      background: var(--amber);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; padding: 48px 40px;
+    }
+    .left-panel::before { content:''; position:absolute; bottom:-80px; left:-80px; width:340px; height:340px; border-radius:50%; background:rgba(255,255,255,0.12); }
+    .left-panel::after { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,0.10); }
+    .brand { display:flex; align-items:center; gap:10px; position:relative; z-index:2; }
+    .brand-logo { width:44px; height:44px; background:white; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+    .brand-name { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:white; letter-spacing:-0.5px; }
+    .left-illustration { flex:1; display:flex; align-items:center; justify-content:center; position:relative; z-index:2; }
+    .illustration-wrap { width:100%; max-width:280px; }
+    .left-tagline { position:relative; z-index:2; }
+    .left-tagline h2 { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:white; line-height:1.2; margin-bottom:10px; }
+    .left-tagline p { font-size:14px; color:rgba(255,255,255,0.8); line-height:1.6; }
+    .perks-row { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; position:relative; z-index:2; }
+    .perk-pill { background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:white; font-size:12px; font-weight:500; padding:6px 12px; border-radius:20px; display:flex; align-items:center; gap:5px; }
+
+    /* RIGHT */
+    .right-panel { background: var(--warm-white); display:flex; align-items:center; justify-content:center; padding:48px 64px; overflow-y:auto; }
+    .form-wrap { width:100%; max-width:460px; }
+    .form-eyebrow { font-size:12px; font-weight:600; color:var(--amber-dark); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px; }
+    .form-headline { font-family:'Syne',sans-serif; font-size:36px; font-weight:900; color:var(--text-dark); line-height:1.1; margin-bottom:6px; letter-spacing:-1px; }
+    .form-headline span { color:var(--amber-dark); }
+    .form-sub { font-size:15px; color:var(--text-mid); margin-bottom:32px; line-height:1.5; }
+    .alert { padding:12px 16px; border-radius:10px; margin-bottom:20px; font-size:13px; background:#FEE2E2; border:1px solid #FECACA; color:#B91C1C; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field { display:flex; flex-direction:column; gap:6px; }
+    .field label { font-size:13px; font-weight:600; color:var(--text-mid); }
+    .field input { padding:13px 16px; background:white; border:1.5px solid var(--border); border-radius:12px; font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text-dark); transition:all 0.2s; outline:none; }
+    .field input::placeholder { color:#BDB09A; }
+    .field input:focus { border-color:var(--amber); box-shadow:0 0 0 3px rgba(245,158,11,0.15); }
+    .btn-submit { width:100%; margin-top:24px; padding:15px; background:var(--amber); border:none; border-radius:14px; font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:white; cursor:pointer; letter-spacing:0.5px; transition:all 0.2s; box-shadow:0 4px 16px rgba(245,158,11,0.35); }
+    .btn-submit:hover { background:var(--amber-dark); transform:translateY(-1px); box-shadow:0 8px 24px rgba(245,158,11,0.4); }
+    .divider { display:flex; align-items:center; gap:14px; margin:22px 0; color:var(--text-light); font-size:12px; }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+    .auth-switch { text-align:center; font-size:14px; color:var(--text-mid); }
+    .auth-switch a { color:var(--amber-dark); font-weight:700; text-decoration:none; }
+    .auth-switch a:hover { text-decoration:underline; }
+
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .left-panel { display:none; }
+      .right-panel { padding:48px 32px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-logo">💸</div>
+      <div class="brand-name">SpendWise</div>
+    </div>
+    <div class="left-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 280 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="55" width="220" height="190" rx="20" fill="rgba(255,255,255,0.15)"/>
+          <rect x="60" y="180" width="26" height="46" rx="5" fill="rgba(255,255,255,0.45)"/>
+          <rect x="100" y="152" width="26" height="74" rx="5" fill="rgba(255,255,255,0.65)"/>
+          <rect x="140" y="124" width="26" height="102" rx="5" fill="white"/>
+          <rect x="180" y="142" width="26" height="84" rx="5" fill="rgba(255,255,255,0.55)"/>
+          <polyline points="73,178 113,150 153,122 193,140" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="73" cy="178" r="4" fill="white"/>
+          <circle cx="113" cy="150" r="4" fill="white"/>
+          <circle cx="153" cy="122" r="4" fill="white"/>
+          <circle cx="193" cy="140" r="4" fill="white"/>
+          <circle cx="140" cy="44" r="20" fill="white" opacity="0.88"/>
+          <circle cx="133" cy="40" r="2.5" fill="#F59E0B"/>
+          <circle cx="147" cy="40" r="2.5" fill="#F59E0B"/>
+          <path d="M133 48 Q140 54 147 48" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <rect x="120" y="64" width="40" height="52" rx="14" fill="white" opacity="0.82"/>
+          <path d="M120 80 Q103 66 96 52" stroke="white" stroke-width="9" stroke-linecap="round" opacity="0.75"/>
+          <path d="M160 80 Q177 66 184 52" stroke="white" stroke-width="9" stroke-linecap="round" opacity="0.75"/>
+          <circle cx="94" cy="48" r="11" fill="rgba(255,255,255,0.88)"/>
+          <text x="88" y="53" font-size="12" fill="#F59E0B" font-weight="bold">$</text>
+          <circle cx="186" cy="48" r="11" fill="rgba(255,255,255,0.88)"/>
+          <text x="180" y="53" font-size="12" fill="#F59E0B" font-weight="bold">$</text>
+          <path d="M132 116 Q128 140 124 162" stroke="white" stroke-width="9" stroke-linecap="round" opacity="0.75"/>
+          <path d="M148 116 Q152 140 156 162" stroke="white" stroke-width="9" stroke-linecap="round" opacity="0.75"/>
+          <ellipse cx="120" cy="163" rx="13" ry="6" fill="rgba(255,255,255,0.65)"/>
+          <ellipse cx="160" cy="163" rx="13" ry="6" fill="rgba(255,255,255,0.65)"/>
+          <circle cx="48" cy="195" r="13" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+          <text x="42" y="200" font-size="12" fill="white">$</text>
+          <circle cx="232" cy="85" r="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+          <text x="228" y="90" font-size="9" fill="white">%</text>
+        </svg>
+      </div>
+    </div>
+    <div class="left-tagline">
+      <h2>Take control of your finances.</h2>
+      <p>Track every penny, plan your budget, and visualize spending habits.</p>
+      <div class="perks-row">
+        <div class="perk-pill">📊 Smart Charts</div>
+        <div class="perk-pill">🎯 Budget Goals</div>
+        <div class="perk-pill">🔒 Secure</div>
+        <div class="perk-pill">✨ Free</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="form-wrap">
+      <div class="form-eyebrow">Get started — it's free</div>
+      <h1 class="form-headline">Create your<br><span>account.</span></h1>
+      <p class="form-sub">Start tracking smarter today.</p>
+      {% for message in messages %}
+        <div class="alert">{{ message }}</div>
+      {% endfor %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="field full">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="choose a username" required autofocus>
+          </div>
+          <div class="field full">
+            <label>Email address</label>
+            <input type="email" name="email" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" name="password1" placeholder="min. 8 characters" required>
+          </div>
+          <div class="field">
+            <label>Confirm password</label>
+            <input type="password" name="password2" placeholder="repeat password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit">Create Account →</button>
+      </form>
+      <div class="divider">already have an account?</div>
+      <div class="auth-switch"><a href="{% url 'login' %}">Sign in instead →</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
